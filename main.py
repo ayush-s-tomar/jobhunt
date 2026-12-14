@@ -100,12 +100,15 @@ async def login(request: Request, body: LoginBody, response: Response, db: Async
         raise HTTPException(401, "Invalid email or password")
 
     token = create_token(user.id)
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    is_secure_request = request.url.scheme == "https" or forwarded_proto == "https"
+    cookie_secure = os.getenv("COOKIE_SECURE", str(is_secure_request)).lower() == "true"
     response.set_cookie(
         key      = "access_token",
         value    = token,
         httponly = True,
-        secure   = True,
-        samesite = "none",
+        secure   = cookie_secure,
+        samesite = "none" if cookie_secure else "lax",
         max_age  = 2592000,
     )
     return {"ok": True, "user": {"id": user.id, "email": user.email, "full_name": user.full_name}}
@@ -123,7 +126,7 @@ async def me(current_user: User = Depends(get_current_user)):
         "id":           current_user.id,
         "email":        current_user.email,
         "full_name":    current_user.full_name,
-        "tg_connected": current_user.tg_connected,
+        "tg_connected": bool(current_user.tg_session),
     }
 
 
@@ -187,7 +190,6 @@ async def telegram_verify(
     if not result["ok"]:
         raise HTTPException(400, result["error"])
 
-    current_user.tg_connected = True
     await db.commit()
     return {"ok": True, "telegram_username": result.get("telegram_username")}
 
@@ -206,7 +208,7 @@ async def telegram_disconnect(
     current_user.tg_api_id   = None
     current_user.tg_api_hash = None
     current_user.tg_phone    = None
-    current_user.tg_connected = False
+    current_user.tg_session = None
     await db.commit()
     await disconnect_user(current_user.id)
     return {"ok": True}
@@ -522,7 +524,7 @@ async def trigger_scrape(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    if not current_user.tg_connected:
+    if not current_user.tg_session:
         raise HTTPException(400, "Connect your Telegram account first")
     background_tasks.add_task(_run_scrape_for_user, current_user.id)
     return {"ok": True, "message": "Scraping your channels…"}
@@ -533,7 +535,7 @@ async def _run_scrape_for_user(user_id: int):
     from scraper.telegram_scraper import scrape_for_user
     async with AsyncSessionLocal() as db:
         user = await db.get(User, user_id)
-        if not user or not user.tg_connected:
+        if not user or not user.tg_session:
             return
         api_id   = int(decrypt(user.tg_api_id))
         api_hash = decrypt(user.tg_api_hash)
