@@ -3,31 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobHunt</title>
+<title>JobHunt — Find the signal</title>
+<meta name="description" content="A calmer, AI-ranked job search from the Telegram channels you already follow.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg:#0d0f14;--surface:#161920;--surface2:#1e2230;--border:#262b3a;
   --text:#e8eaf0;--muted:#6b7280;--accent:#6c63ff;--accent2:#a78bfa;
   --green:#22c55e;--amber:#f59e0b;--red:#ef4444;--cyan:#06b6d4;
-  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;--radius:10px;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;--radius:12px;
 }
+[data-theme="light"]{--bg:#f6f7fb;--surface:#ffffff;--surface2:#eef0f7;--border:#dfe3ee;--text:#182033;--muted:#667085;--accent:#5b52e8;--accent2:#6d5dfc;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;}
 
 /* ── Auth screens ── */
-.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
-.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px;width:100%;max-width:400px;}
-.auth-logo{font-weight:700;font-size:22px;color:var(--accent2);text-align:center;margin-bottom:6px;}
-.auth-logo span{color:var(--accent);}
-.auth-sub{color:var(--muted);font-size:13px;text-align:center;margin-bottom:28px;}
+.auth-wrap{min-height:100vh;min-width:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);background:radial-gradient(circle at 14% 18%,rgba(108,99,255,.18),transparent 32%),radial-gradient(circle at 80% 86%,rgba(6,182,212,.10),transparent 30%),var(--bg);overflow:hidden;}
+.auth-showcase{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,6vw,88px);position:relative;isolation:isolate;min-width:0;}
+.auth-showcase::before{content:"";position:absolute;inset:12% 8% auto auto;width:420px;height:420px;border:1px solid rgba(167,139,250,.17);border-radius:50%;box-shadow:0 0 0 38px rgba(167,139,250,.03),0 0 0 78px rgba(167,139,250,.025);z-index:-1;}
+.auth-kicker{display:inline-flex;align-items:center;gap:8px;color:#c4b5fd;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:1.5px;}
+.auth-kicker::before{content:"";width:22px;height:2px;background:var(--accent2);border-radius:2px;}
+.auth-headline{max-width:650px;margin-top:22px;font-size:clamp(38px,5.6vw,76px);line-height:.98;letter-spacing:-.065em;font-weight:700;}
+.auth-headline em{font-style:normal;color:#a78bfa;}
+.auth-showcase-copy{max-width:500px;margin-top:24px;color:#9ca3af;font-size:16px;line-height:1.7;}
+.auth-proof{display:flex;gap:12px;flex-wrap:wrap;margin-top:38px;}
+.proof-chip{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid rgba(167,139,250,.22);border-radius:999px;background:rgba(22,25,32,.65);font-size:12px;color:#cbd5e1;}
+.proof-chip b{color:#86efac;font-size:15px;}
+.auth-card-wrap{display:flex;align-items:center;justify-content:center;padding:28px;position:relative;min-width:0;}
+.auth-card{width:100%;max-width:430px;min-width:0;padding:34px;background:rgba(22,25,32,.84);border:1px solid rgba(167,139,250,.23);border-radius:24px;box-shadow:0 26px 90px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.04);backdrop-filter:blur(16px);}
+.auth-card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px;}
+.auth-logo{font-weight:700;font-size:23px;letter-spacing:-.04em;color:var(--text);}
+.auth-logo span{color:var(--accent2);}
+.auth-sub{color:var(--muted);font-size:13px;margin-top:5px;}
+.auth-card-label{font:600 10px var(--mono);color:#a78bfa;text-transform:uppercase;letter-spacing:1.1px;}
 .auth-tabs{display:flex;gap:4px;background:var(--surface2);border-radius:8px;padding:4px;margin-bottom:24px;}
 .auth-tab{flex:1;text-align:center;padding:7px;border-radius:6px;font-size:13px;color:var(--muted);cursor:pointer;transition:.12s;}
 .auth-tab.active{background:var(--surface);color:var(--text);font-weight:500;}
 .form-group{margin-bottom:14px;}
 .form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500;}
 .form-group input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;font-family:var(--font);}
-.form-group input:focus{border-color:var(--accent);}
+.form-group input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(167,139,250,.12);}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);transition:.15s;width:100%;}
 .btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
@@ -39,12 +54,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .auth-ok{color:var(--green);font-size:12px;text-align:center;margin-top:10px;min-height:18px;}
 
 /* ── Layout ── */
-.layout{display:grid;grid-template-columns:220px 1fr 300px;grid-template-rows:56px 1fr;height:100vh;}
-.topbar{grid-column:1/-1;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--border);background:var(--surface);gap:16px;}
+.layout{display:grid;grid-template-columns:232px 1fr 316px;grid-template-rows:64px 1fr;height:100vh;background:linear-gradient(135deg,rgba(108,99,255,.035),transparent 35%),var(--bg);}
+.topbar{grid-column:1/-1;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--border);background:rgba(22,25,32,.82);backdrop-filter:blur(14px);gap:18px;z-index:2;}
 .sidebar{border-right:1px solid var(--border);background:var(--surface);padding:16px 12px;overflow-y:auto;}
-.main{overflow-y:auto;padding:20px;}
+.main{overflow-y:auto;padding:28px clamp(18px,3vw,42px);}
 .panel{border-left:1px solid var(--border);background:var(--surface);padding:16px;overflow-y:auto;}
-.logo{font-weight:700;font-size:15px;letter-spacing:-.3px;color:var(--accent2);}
+.logo{font-weight:700;font-size:17px;letter-spacing:-.5px;color:var(--text);}
 .logo span{color:var(--accent);}
 .topbar-stats{display:flex;gap:20px;margin-left:24px;}
 .tstat{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;}
@@ -73,8 +88,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 
 /* ── Job cards ── */
 .jobs-grid{display:flex;flex-direction:column;gap:10px;}
-.job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:.15s;position:relative;}
-.job-card:hover{border-color:var(--accent);}
+.job-card{background:linear-gradient(145deg,rgba(30,34,48,.92),rgba(22,25,32,.94));border:1px solid var(--border);border-radius:16px;padding:17px 18px;cursor:pointer;transition:.2s;position:relative;box-shadow:0 7px 20px rgba(0,0,0,.08);}
+.job-card:hover{border-color:var(--accent2);transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.18);}
 .job-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}
 .job-card.top-match{border-color:var(--accent2);}
 .top-match-ribbon{position:absolute;top:-1px;right:12px;background:var(--accent2);color:#fff;font-size:10px;font-weight:600;padding:3px 8px;border-radius:0 0 6px 6px;}
@@ -156,15 +171,33 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
 .divider{height:1px;background:var(--border);margin:16px 0;}
+@media (max-width:900px){.auth-wrap{grid-template-columns:1fr}.auth-showcase{padding:38px 28px 18px}.auth-showcase-copy{font-size:14px}.auth-proof{margin-top:22px}.auth-card-wrap{align-items:flex-start;padding:18px 22px 40px}.auth-showcase::before{right:-180px;top:-180px}.layout{grid-template-columns:190px 1fr}.panel{display:none}.topbar-stats{gap:10px;margin-left:8px}.topbar-actions .btn:nth-child(2),.topbar-actions .btn:nth-child(3){display:none}}
+@media (max-width:620px){.auth-wrap{display:block;width:100%;overflow-x:hidden}.auth-showcase{padding:28px 22px 10px}.auth-headline{font-size:44px}.auth-showcase-copy{margin-top:16px}.proof-chip{font-size:11px}.auth-card-wrap{width:100%;padding:18px 14px 40px}.auth-card{padding:26px 20px;border-radius:20px}.auth-card-head{gap:10px}.auth-card-label{font-size:9px;white-space:nowrap}.layout{display:block;height:auto;min-height:100vh}.topbar{position:sticky;top:0;z-index:10;padding:0 14px}.topbar-stats{display:none}.sidebar{display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--border);position:sticky;top:56px;z-index:9}.nav-label{display:none}.nav-item{white-space:nowrap;margin:0}.main{padding:14px}.filter-bar{flex-direction:column}.tabs{margin-bottom:12px}.card-header{gap:8px}.card-salary{font-size:10px}.modal{width:calc(100vw - 28px)!important;padding:20px}.form-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <!-- ══ AUTH SCREEN ══════════════════════════════════════════════════════════ -->
 <div id="authScreen" class="auth-wrap">
-  <div class="auth-card">
-    <div class="auth-logo">Job<span>Hunt</span></div>
-    <div class="auth-sub">Telegram job aggregator + auto-apply</div>
+  <section class="auth-showcase">
+    <div>
+      <div class="auth-kicker">Your next move, curated</div>
+      <h1 class="auth-headline">Less scrolling.<br><em>More signal.</em></h1>
+      <p class="auth-showcase-copy">JobHunt turns noisy Telegram channels into a focused pipeline of opportunities that actually fit your profile.</p>
+      <div class="auth-proof">
+        <div class="proof-chip"><b>01</b> AI-ranked matches</div>
+        <div class="proof-chip"><b>02</b> Human-confirmed apply</div>
+        <div class="proof-chip"><b>03</b> Private by design</div>
+      </div>
+    </div>
+    <div style="color:var(--muted);font-size:11px;letter-spacing:.04em;">BUILT FOR A CALMER JOB SEARCH <span style="color:var(--accent2);">/</span> 2027 EDITION</div>
+  </section>
+  <div class="auth-card-wrap">
+   <div class="auth-card">
+    <div class="auth-card-head">
+      <div><div class="auth-logo">Job<span>Hunt</span></div><div class="auth-sub">Telegram job aggregator + auto-apply</div></div>
+      <div class="auth-card-label">Welcome back</div>
+    </div>
 
     <div class="auth-tabs">
       <div class="auth-tab active" onclick="switchAuthTab('login',this)">Login</div>
@@ -188,6 +221,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
       <div class="auth-err" id="regErr"></div>
       <div class="auth-ok" id="regOk"></div>
     </div>
+   </div>
   </div>
 </div>
 
@@ -207,6 +241,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
       <button class="btn btn-sm" onclick="triggerScrape()">⚡ Scrape</button>
       <button class="btn btn-sm" onclick="triggerEnrich()">✨ Enrich</button>
       <button class="btn btn-sm" onclick="openModal('profileModal')">👤 Profile</button>
+      <button class="btn btn-sm" onclick="toggleTheme()" id="themeToggle" title="Toggle theme">☼ Theme</button>
       <button class="btn btn-sm" onclick="openModal('channelModal')">+ Channel</button>
       <div class="user-chip"><strong id="topUserName">–</strong> <span onclick="doLogout()" style="cursor:pointer;color:var(--red);">logout</span></div>
     </div>
@@ -238,7 +273,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
     <div class="filter-bar">
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
-        <input id="searchInput" placeholder="Search jobs, skills, companies…" oninput="debounceSearch()">
+        <input id="searchInput" aria-label="Search jobs, skills, and companies" placeholder="Search jobs, skills, companies…  (press /)" oninput="debounceSearch()">
       </div>
       <select class="select" id="minScore" onchange="loadJobs()">
         <option value="0">Any match</option>
@@ -394,8 +429,29 @@ let currentJobId  = null;
 let searchTimer   = null;
 let pendingPhoneCodeHash = null;
 
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('jobhunt-theme', next);
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = next === 'light' ? '☾ Dark' : '☼ Light';
+}
+function bootTheme() {
+  const theme = localStorage.getItem('jobhunt-theme') || 'dark';
+  document.documentElement.dataset.theme = theme;
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = theme === 'light' ? '☾ Dark' : '☼ Light';
+}
+
 // ── Boot ──────────────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', async () => {
+  bootTheme();
+  document.addEventListener('keydown', (event) => {
+    if (event.key === '/' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+      event.preventDefault();
+      document.getElementById('searchInput')?.focus();
+    }
+  });
   try {
     const me = await get('/api/auth/me');
     showApp(me);
@@ -405,7 +461,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 function showAuth() {
-  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('authScreen').style.display = '';
   document.getElementById('appScreen').style.display  = 'none';
 }
 function showApp(me) {
