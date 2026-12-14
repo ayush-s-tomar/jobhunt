@@ -1,21 +1,16 @@
 # JobHunt — Telegram Job Aggregator + Auto-Apply
 
-<!-- TODO (verify before anything else): Groq shut down llama-3.3-70b-versatile on 2026-08-16.
-This README's Tech Stack still names it, and the staged portfolio fix plan only covered
-AgentLoop and SalesAgent — JobHunt was never confirmed migrated. If backend/ai_scorer.py still
-calls this model ID, every scrape's enrichment/scoring/cover-letter step is failing right now,
-not just degraded. Migrate to openai/gpt-oss-120b (Groq's named replacement), confirm the live
-demo actually scores a job end-to-end, then update the model name below and in Architecture. -->
-
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Python](https://img.shields.io/badge/python-3.11-blue.svg)
 ![Streamlit](https://img.shields.io/badge/deployed-Streamlit-FF4B4B.svg)
 ![Groq](https://img.shields.io/badge/AI-Groq%20Llama%203.3--70B-orange.svg)
 ![CI](https://github.com/ayush-s-tomar/jobhunt/actions/workflows/ci.yml/badge.svg)
 
-**JobHunt watches your Telegram job channels, scores every post against your profile with AI, and applies for you with one click.**
+**JobHunt turns noisy Telegram job channels into a focused, AI-ranked application pipeline.**
 
-439 jobs scraped from 5 channels in under 60 seconds — ranked, scored, ready to apply.
+Designed for a calmer job search: connect the channels you already follow, enrich listings against your profile, save the strongest matches, and keep a human-confirmed path to applying.
+
+Built as a portfolio-grade FastAPI + Streamlit project with encrypted Telegram sessions, profile-aware matching, duplicate detection, and application tracking.
 
 [🔗 Live Demo](https://jobhunt-ai.streamlit.app/) &nbsp;|&nbsp; [👤 LinkedIn](https://www.linkedin.com/in/ayush-s-tomar/) &nbsp;|&nbsp; [📹 Video](https://github.com/user-attachments/assets/a41dfeaf-7a10-44ae-b5ec-1953bde9045e)
 
@@ -70,7 +65,6 @@ Bot sends email or fills the form → Status: Applied ✅
 
 Jobs are ranked by AI match score — the best fits float to the top. Each card shows salary, location, company, and a one-click apply button. Real listings from companies like Zoom, Kone, GreyOrange, and Zebra, pulled straight from Telegram.
 
-<!-- TODO: screenshot of a sent application (email draft or filled-form confirmation) — shows the actual output, not just the dashboard leading up to it. Highest-impact addition here. -->
 
 ---
 
@@ -95,7 +89,7 @@ Telethon scraper (MTProto) → Groq enrichment/scoring → PostgreSQL → FastAP
 | Backend | FastAPI + SQLAlchemy |
 | Database | PostgreSQL (production) / SQLite (local) |
 | Telegram | Telethon (MTProto) — per-user sessions stored encrypted in DB |
-| AI | Groq API (`llama-3.3-70b-versatile` — **deprecated by Groq 2026-08-16, migration unconfirmed, see TODO at top**) |
+| AI | Groq API (`llama-3.1-8b-instant` for structured extraction, scoring, and cover letters) |
 | Form automation | Playwright (Chromium) |
 | Auth | JWT (HttpOnly cookies) + bcrypt passwords + Fernet encryption |
 | Deploy | Streamlit Community Cloud |
@@ -182,7 +176,7 @@ Deploy `/backend` with Postgres and share the link — everyone gets their own i
 
 ## Known Limitations
 
-- **AI scoring may currently be broken.** The Groq model this project calls (`llama-3.3-70b-versatile`) was deprecated on 2026-08-16. Migration status is unconfirmed as of this writing — see the TODO at the top of this file before relying on the live demo's scoring.
+- **AI scoring depends on Groq availability.** The project uses `llama-3.1-8b-instant` for structured extraction and matching. Add `GROQ_API_KEY` locally or in Streamlit secrets to enable enrichment and cover-letter generation.
 - **The hosted demo is intentionally stripped down** — no auth, no background scraper, no live auto-apply — so it runs free on Streamlit Cloud. The full multi-user system with real auto-apply lives in `/backend` and requires self-hosting with Postgres (see [Multi-User](#multi-user)).
 - **Free-tier cold starts** — Streamlit's free tier sleeps after inactivity, so the first request after idle can take a while to wake up (see [Troubleshooting](#troubleshooting)).
 - **Human-confirm is required, not optional** — by design (see the trade-off note in [Architecture](#architecture)), so JobHunt won't send anything unattended even if you want fully autonomous applying.
