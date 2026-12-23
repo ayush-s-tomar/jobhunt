@@ -3,7 +3,7 @@
 ## What changed from the Render/FastAPI version
 | Feature | FastAPI version | Streamlit version |
 |---|---|---|
-| Auth | Multi-user JWT + bcrypt | Single-user, optional password gate (`APP_PASSWORD` secret) |
+| Auth | Multi-user JWT + bcrypt | Open single-user portfolio demo |
 | DB | Postgres/SQLite async | SQLite sync (local, ephemeral on Streamlit Cloud) |
 | Scraper | Auto-poll every 15 min (background scheduler) | Manual "Scrape now" button |
 | Auto-apply | Playwright form-fill + email send | Dropped — generates AI cover letter, you copy-paste + apply manually |
@@ -20,7 +20,6 @@ Streamlit Cloud runs your script top-to-bottom on every interaction — there's 
 ```toml
 GROQ_API_KEY = "gsk_..."
 FERNET_KEY = "..."          # python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-APP_PASSWORD = "yourpassword"   # optional — leave blank for open demo
 ```
 
 3. Deploy. Entry point: `streamlit_app.py`.

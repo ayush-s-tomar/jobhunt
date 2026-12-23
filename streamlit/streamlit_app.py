@@ -20,7 +20,6 @@ from cryptography.fernet import Fernet
 st.set_page_config(page_title="JobHunt", page_icon="📡", layout="wide")
 
 # ── Config / secrets ──────────────────────────────────────────────────────
-APP_PASSWORD = st.secrets.get("APP_PASSWORD", "")
 GROQ_API_KEY = st.secrets.get("GROQ_API_KEY", os.getenv("GROQ_API_KEY", ""))
 FERNET_KEY   = st.secrets.get("FERNET_KEY", os.getenv("FERNET_KEY", ""))
 
@@ -146,23 +145,6 @@ def init_db():
     conn.close()
 
 init_db()
-
-# ── Auth gate ──────────────────────────────────────────────────────────
-def check_password():
-    if not APP_PASSWORD:
-        return True  # no password set in secrets = open demo
-    if st.session_state.get("authed"):
-        return True
-    pw = st.text_input("Password", type="password")
-    if pw == APP_PASSWORD:
-        st.session_state.authed = True
-        st.rerun()
-    elif pw:
-        st.error("Wrong password")
-    return False
-
-if not check_password():
-    st.stop()
 
 # ── Type-safety helpers ───────────────────────────────────────────────
 # Groq doesn't always honor the schema exactly — it can return skills_required
