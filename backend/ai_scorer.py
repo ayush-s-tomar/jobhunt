@@ -12,10 +12,12 @@ MODEL  = "openai/gpt-oss-20b"
 COMBINED_SYSTEM = """Parse this job post and score the candidate match. Return ONLY valid JSON, no markdown:
 {"title":string|null,"company":string|null,"location":string|null,"salary":string|null,"skills_required":[],"is_remote":bool,"apply_email":string|null,"apply_url":string|null,"score":0-100}"""
 
-COVER_SYSTEM = """Write a concise cover letter (150-200 words) for a software developer in India. 
-No fluff. Tailor it to the job. Plain text only. Don't start with "I am writing to...".
-Use only facts given about the candidate. Never invent employers, job titles, projects, numbers or experience.
-If the candidate has 0 years of experience, say they are a student or fresher and do not imply past jobs."""
+COVER_SYSTEM = """Write a short cover letter (60-120 words) for a software developer in India.
+Plain text only. Don't start with "I am writing to...".
+The CANDIDATE details are the only facts you may use about the candidate.
+Never mention a project, coursework, internship, employer, tool, achievement, number or activity that is not written there.
+The job's requirements are not facts about the candidate.
+If the details are thin, write a shorter letter. If experience is 0 years, call the candidate a student or fresher."""
 
 
 async def parse_job(raw_text: str) -> dict:
@@ -32,7 +34,7 @@ async def generate_cover_letter(job_text: str, profile: dict) -> str:
     prompt = f"Job:\n{job_text[:1500]}\n\nCandidate: {profile.get('full_name')}, {profile.get('years_exp',0)}yrs, skills: {', '.join(profile.get('skills',[]))}\nGitHub: {profile.get('github','')}\nSummary: {profile.get('summary','')}"
     try:
         resp = await client.chat.completions.create(
-            model=MODEL, max_tokens=1200, extra_body={"reasoning_effort": "low"},
+            model=MODEL, max_tokens=1200, extra_body={"reasoning_effort": "low"}, temperature=0.2,
             messages=[{"role":"system","content":COVER_SYSTEM},{"role":"user","content":prompt}]
         )
         return resp.choices[0].message.content.strip()
