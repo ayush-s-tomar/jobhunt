@@ -30,7 +30,7 @@ async def generate_cover_letter(job_text: str, profile: dict) -> str:
     prompt = f"Job:\n{job_text[:1500]}\n\nCandidate: {profile.get('full_name')}, {profile.get('years_exp',0)}yrs, skills: {', '.join(profile.get('skills',[]))}\nGitHub: {profile.get('github','')}\nSummary: {profile.get('summary','')}"
     try:
         resp = await client.chat.completions.create(
-            model=MODEL, max_tokens=400,
+            model=MODEL, max_tokens=1200, extra_body={"reasoning_effort": "low"},
             messages=[{"role":"system","content":COVER_SYSTEM},{"role":"user","content":prompt}]
         )
         return resp.choices[0].message.content.strip()
@@ -46,7 +46,7 @@ async def _enrich_one(job, profile: dict) -> dict:
     for attempt in range(3):
         try:
             resp = await client.chat.completions.create(
-                model=MODEL, max_tokens=400,
+                model=MODEL, max_tokens=1200, extra_body={"reasoning_effort": "low"},
                 messages=[
                     {"role": "system", "content": COMBINED_SYSTEM},
                     {"role": "user", "content": prompt}

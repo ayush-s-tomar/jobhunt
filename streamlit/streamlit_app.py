@@ -276,7 +276,7 @@ def enrich_job(raw_text: str, profile: dict) -> dict:
     for attempt in range(2):
         try:
             resp = groq_client.chat.completions.create(
-                model=MODEL, max_tokens=400,
+                model=MODEL, max_tokens=1200, extra_body={"reasoning_effort": "low"},
                 messages=[{"role": "system", "content": COMBINED_SYSTEM},
                           {"role": "user", "content": prompt}]
             )
@@ -311,7 +311,7 @@ def generate_cover_letter(job_text: str, profile: dict) -> str:
     prompt = f"Job:\n{job_text[:1500]}\n\nCandidate: {profile.get('full_name')}, {profile.get('years_exp',0)}yrs, skills: {', '.join(profile.get('skills',[]))}\nGitHub: {profile.get('github','')}\nSummary: {profile.get('summary','')}"
     try:
         resp = groq_client.chat.completions.create(
-            model=MODEL, max_tokens=400,
+            model=MODEL, max_tokens=1200, extra_body={"reasoning_effort": "low"},
             messages=[{"role": "system", "content": COVER_SYSTEM},
                       {"role": "user", "content": prompt}]
         )
