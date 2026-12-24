@@ -39,7 +39,7 @@ groq_client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
 # llama-3.1-8b-instant: free tier, much higher daily token cap than 70b-versatile,
 # and plenty capable for structured extraction/scoring tasks like this one.
-MODEL = "llama-3.1-8b-instant"
+MODEL = "openai/gpt-oss-20b"
 COMBINED_SYSTEM = """Parse this Telegram post. It may or may not be an actual job opening — some
 channels mix in course ads, promo links, and generic career-advice posts. Only treat it as a job
 if it names a specific role and/or hiring company.

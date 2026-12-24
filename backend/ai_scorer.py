@@ -7,7 +7,7 @@ from groq import AsyncGroq
 
 log    = logging.getLogger(__name__)
 client = AsyncGroq(api_key=os.getenv("GROQ_API_KEY", ""))
-MODEL  = "llama-3.1-8b-instant"
+MODEL  = "openai/gpt-oss-20b"
 
 COMBINED_SYSTEM = """Parse this job post and score the candidate match. Return ONLY valid JSON, no markdown:
 {"title":string|null,"company":string|null,"location":string|null,"salary":string|null,"skills_required":[],"is_remote":bool,"apply_email":string|null,"apply_url":string|null,"score":0-100}"""
