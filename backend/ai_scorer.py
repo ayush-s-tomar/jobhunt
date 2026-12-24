@@ -13,7 +13,9 @@ COMBINED_SYSTEM = """Parse this job post and score the candidate match. Return O
 {"title":string|null,"company":string|null,"location":string|null,"salary":string|null,"skills_required":[],"is_remote":bool,"apply_email":string|null,"apply_url":string|null,"score":0-100}"""
 
 COVER_SYSTEM = """Write a concise cover letter (150-200 words) for a software developer in India. 
-No fluff. Tailor it to the job. Plain text only. Don't start with "I am writing to..."."""
+No fluff. Tailor it to the job. Plain text only. Don't start with "I am writing to...".
+Use only facts given about the candidate. Never invent employers, job titles, projects, numbers or experience.
+If the candidate has 0 years of experience, say they are a student or fresher and do not imply past jobs."""
 
 
 async def parse_job(raw_text: str) -> dict:
